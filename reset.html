@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STYLE PHOTO - Reset Password</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eee8dc;
+  color: #171717;
+  padding: 25px;
+}
+.panel {
+  max-width: 450px;
+  margin: 50px auto;
+  padding: 28px;
+  background: #fffdf8;
+  border: 1px solid #d8cdbb;
+}
+h1 { text-align: center; letter-spacing: 3px; }
+label { display: block; margin: 18px 0 7px; }
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #c9bda9;
+  box-sizing: border-box;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border: 0;
+  background: #171717;
+  color: #eee8dc;
+  cursor: pointer;
+}
+#message { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<div class="panel">
+<h1>STYLE PHOTO</h1>
+<h2>Reset Password</h2>
+
+<div id="form" hidden>
+<label>New Password</label>
+<input id="password" type="password" autocomplete="new-password">
+
+<label>Confirm Password</label>
+<input id="confirm" type="password" autocomplete="new-password">
+
+<button id="save">SAVE NEW PASSWORD</button>
+</div>
+
+<p id="message">Verifying recovery link...</p>
+</div>
+
+<script type="module">
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://oeepiziyhdrkhsvbcswj.supabase.co";
+const SUPABASE_KEY = " sb_publishable_tyV5bqUSol12gkUvthkwrg_ZgMac5c6";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const form = document.getElementById("form");
+const message = document.getElementById("message");
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY" && session) {
+    form.hidden = false;
+    message.textContent = "Enter your new password.";
+  }
+});
+
+document.getElementById("save").addEventListener("click", async () => {
+  const password = document.getElementById("password").value;
+  const confirm = document.getElementById("confirm").value;
+
+  if (password.length < 8) {
+    message.textContent = "Password must be at least 8 characters.";
+    return;
+  }
+
+  if (password !== confirm) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  const button = document.getElementById("save");
+  button.disabled = true;
+  message.textContent = "Updating password...";
+
+  const { error } = await supabase.auth.updateUser({ password });
+
+  button.disabled = false;
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  await supabase.auth.signOut();
+  form.hidden = true;
+  message.textContent = "Password updated successfully. You can return to Admin Login.";
+});
+</script>
+
+</body>
+</html>
